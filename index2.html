@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mr Malek Auto World</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Fredoka',sans-serif;
+  background:linear-gradient(180deg,#b3ecff,#ffffff);
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  padding:15px;
+  background:white;
+}
+
+.logo{
+  font-size:22px;
+  font-weight:bold;
+  color:#ff7b00;
+}
+
+.streak{
+  background:#ff7b00;
+  color:white;
+  padding:8px 12px;
+  border-radius:10px;
+}
+
+/* screens */
+.screen{display:none;}
+.active{display:block;}
+
+/* MAP */
+.map{
+  text-align:center;
+  padding:30px;
+}
+
+.node{
+  width:140px;
+  margin:15px auto;
+  padding:15px;
+  border-radius:15px;
+  background:#00b3ff;
+  color:white;
+  cursor:pointer;
+}
+
+/* GAME */
+.game{
+  max-width:700px;
+  margin:auto;
+  text-align:center;
+  padding:20px;
+}
+
+.word{
+  font-size:40px;
+}
+
+/* items */
+.item{
+  display:inline-block;
+  padding:10px;
+  margin:5px;
+  background:#00b3ff;
+  color:white;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+/* AUTO CHARACTER (NO SELECTION) */
+.char{
+  width:120px;
+  height:160px;
+  margin:10px auto;
+  position:relative;
+}
+
+.head{
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  background:#ffd6a5;
+  margin:auto;
+  position:relative;
+}
+
+.eye{
+  width:10px;
+  height:10px;
+  background:black;
+  border-radius:50%;
+  position:absolute;
+  top:25px;
+}
+
+.eye.left{left:18px;}
+.eye.right{right:18px;}
+
+.mouth{
+  width:20px;
+  height:10px;
+  background:black;
+  border-radius:0 0 20px 20px;
+  position:absolute;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+.talking .mouth{
+  animation:talk 0.15s infinite;
+}
+
+@keyframes talk{
+  0%{height:5px}
+  50%{height:15px}
+  100%{height:5px}
+}
+
+.body{
+  width:80px;
+  height:80px;
+  margin:auto;
+  border-radius:20px;
+}
+
+.boy .body{background:#4dabf7;}
+.girl .body{background:#ff8fab;}
+.teacher .body{background:#7b2cbf;}
+
+.hair{
+  width:70px;
+  height:25px;
+  background:#222;
+  margin:auto;
+  border-radius:20px 20px 0 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">Auto English World</div>
+<div class="streak">Streak <span id="streak">0</span></div>
+</header>
+
+<!-- MAP -->
+<div id="map" class="screen map active">
+
+<h2>World Map</h2>
+
+<div class="node" onclick="startLevel(0)">Level 1</div>
+<div class="node" onclick="startLevel(1)">Level 2</div>
+<div class="node" onclick="startLevel(2)">Level 3</div>
+
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen game">
+
+<div id="char"></div>
+
+<div class="word" id="word"></div>
+<div id="area"></div>
+
+<button onclick="backMap()">Back</button>
+
+</div>
+
+<script>
+
+let streak=0;
+let level=0;
+
+const data=[
+  {en:"DOG",ar:"كلب"},
+  {en:"CAT",ar:"قطة"},
+  {en:"CAR",ar:"سيارة"}
+];
+
+/* auto character (NO USER CHOICE) */
+function renderChar(){
+  let types=["boy","girl","teacher"];
+  let t=types[level % types.length];
+
+  return `
+  <div class="char ${t}" id="c">
+    <div class="head">
+      <div class="eye left"></div>
+      <div class="eye right"></div>
+      <div class="mouth"></div>
+    </div>
+    <div class="hair"></div>
+    <div class="body"></div>
+  </div>`;
+}
+
+/* navigation */
+function startLevel(l){
+  level=l;
+  document.getElementById("map").classList.remove("active");
+  document.getElementById("game").classList.add("active");
+  loadGame();
+}
+
+function backMap(){
+  document.getElementById("game").classList.remove("active");
+  document.getElementById("map").classList.add("active");
+}
+
+/* game */
+function loadGame(){
+
+  let d=data[level % data.length];
+
+  document.getElementById("char").innerHTML=renderChar();
+  document.getElementById("word").innerText=d.en;
+
+  document.getElementById("area").innerHTML=`
+    <p>Choose meaning</p>
+    <div class="item" onclick="check('${d.ar}')">${d.ar}</div>
+    <div class="item">كتاب</div>
+    <div class="item">موزة</div>
+  `;
+}
+
+function check(a){
+  if(a===data[level%data.length].ar){
+    streak++;
+    document.getElementById("streak").innerText=streak;
+    setTimeout(loadGame,800);
+  }
+}
+
+</script>
+
+</body>
+</html>
