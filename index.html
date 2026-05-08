@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr Malek English</title>  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Fredoka',sans-serif;
+    }
+
+    body{
+      background:linear-gradient(180deg,#7ad7ff,#d8f7ff);
+      min-height:100vh;
+      color:#16324f;
+      overflow-x:hidden;
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:20px 40px;
+      background:white;
+      box-shadow:0 5px 15px rgba(0,0,0,0.1);
+      position:sticky;
+      top:0;
+      z-index:999;
+    }
+
+    .logo{
+      font-size:35px;
+      font-weight:700;
+      color:#ff7b00;
+    }
+
+    .streak-box{
+      background:linear-gradient(135deg,#ff8a00,#ff5100);
+      color:white;
+      padding:12px 22px;
+      border-radius:30px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-size:22px;
+      font-weight:600;
+    }
+
+    .hero{
+      text-align:center;
+      padding:40px 20px;
+    }
+
+    .hero h1{
+      font-size:65px;
+      color:#113b63;
+    }
+
+    .hero p{
+      font-size:24px;
+      margin:20px 0;
+    }
+
+    .start-btn{
+      padding:20px 40px;
+      border:none;
+      border-radius:25px;
+      background:#00d084;
+      color:white;
+      font-size:26px;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    .character{
+      width:120px;
+      margin:20px auto;
+      animation:float 2s infinite ease-in-out;
+      display:block;
+    }
+
+    @keyframes float{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-15px)}
+    }
+
+    .lesson{
+      max-width:800px;
+      margin:40px auto;
+      background:white;
+      padding:40px;
+      border-radius:30px;
+      text-align:center;
+      box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .word{
+      font-size:60px;
+      margin:10px 0;
+    }
+
+    .btn{
+      border:none;
+      background:#00d084;
+      color:white;
+      padding:16px 30px;
+      border-radius:20px;
+      font-size:22px;
+      cursor:pointer;
+      font-weight:700;
+      margin:10px;
+    }
+
+    .box{
+      background:#f0faff;
+      padding:20px;
+      border-radius:20px;
+      margin-top:10px;
+    }
+
+    .item{
+      padding:10px;
+      background:#00b3ff;
+      color:white;
+      margin:8px;
+      border-radius:12px;
+      cursor:pointer;
+      display:inline-block;
+    }
+
+    .drop{
+      padding:20px;
+      border:2px dashed #00b3ff;
+      border-radius:15px;
+      margin-top:10px;
+      min-height:60px;
+    }
+  </style></head>
+<body><header>
+  <div class="logo">🎓 Mr Malek</div>
+  <div class="streak-box">🔥 <span id="streak">0</span></div>
+</header><div class="hero">
+  <h1>Learn English Fun</h1>
+  <p>Games + Fun + Rewards 🎮</p>
+  <button class="start-btn" onclick="startGame()">Start</button>
+  <img class="character" src="https://cdn-icons-png.flaticon.com/512/4140/4140048.png" />
+</div><div id="game"></div><script>
+let streak=0;
+let index=0;
+let current;
+
+const data=[
+  {w:"Dog 🐶",a:"كلب"},
+  {w:"Apple 🍎",a:"تفاحة"},
+  {w:"Cat 🐱",a:"قطة"},
+  {w:"Book 📘",a:"كتاب"},
+  {w:"Sun ☀️",a:"شمس"},
+  {w:"Milk 🥛",a:"لبن"}
+];
+
+// SOUND SYSTEM
+function playWinSound(){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator();
+  o.type="sine";
+  o.frequency.value=700;
+  o.connect(ctx.destination);
+  o.start();
+  setTimeout(()=>o.stop(),150);
+}
+
+function playLoseSound(){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const o=ctx.createOscillator();
+  o.type="square";
+  o.frequency.value=200;
+  o.connect(ctx.destination);
+  o.start();
+  setTimeout(()=>o.stop(),200);
+}
+
+function startGame(){
+  loadLesson();
+}
+
+function loadLesson(){
+  if(index>=data.length) index=0;
+  current=data[index];
+
+  let mode=Math.floor(Math.random()*3);
+
+  document.getElementById("game").innerHTML=`
+    <div class='lesson'>
+      <div class='word'>${current.w}</div>
+      <button class='btn' onclick='startMode(${mode})'>Start Game 🎮</button>
+      <div id='area'></div>
+    </div>
+  `;
+}
+
+function startMode(mode){
+  if(mode===0) dragGame();
+  if(mode===1) chooseGame();
+  if(mode===2) matchGame();
+}
+
+// DRAG
+function dragGame(){
+  let answers=["تفاحة","كلب","قطة","كتاب","لبن","شمس"];
+
+  document.getElementById("area").innerHTML=`
+    <div class='box'>
+      ${answers.map(a=>`<div class='item' draggable='true' ondragstart='drag(event)' id='${a}'>${a}</div>`).join('')}
+    </div>
+    <div class='drop' ondrop='drop(event)' ondragover='allow(event)'>Drop here</div>
+  `;
+}
+
+function allow(e){e.preventDefault();}
+function drag(e){e.dataTransfer.setData("text",e.target.id);}
+function drop(e){
+  e.preventDefault();
+  let d=e.dataTransfer.getData("text");
+
+  if(d===current.a){
+    streak++;
+    document.getElementById("streak").innerText=streak;
+    playWinSound();
+    index++;
+    setTimeout(loadLesson,800);
+  }else{
+    playLoseSound();
+  }
+}
+
+// CHOOSE
+function chooseGame(){
+  let choices=[current.a,"موزة","برتقال"];
+  choices=choices.sort(()=>Math.random()-0.5);
+
+  document.getElementById("area").innerHTML=`
+    <div class='box'>
+      ${choices.map(c=>`<div class='item' onclick='pick("${c}")'>${c}</div>`).join('')}
+    </div>
+  `;
+}
+
+function pick(c){
+  if(c===current.a){
+    streak++;
+    document.getElementById("streak").innerText=streak;
+    playWinSound();
+    index++;
+    setTimeout(loadLesson,800);
+  }else{
+    playLoseSound();
+  }
+}
+
+// MATCH
+function matchGame(){
+  let pairs=[
+    {en:"Dog",ar:"كلب"},
+    {en:"Cat",ar:"قطة"},
+    {en:"Apple",ar:"تفاحة"}
+  ];
+
+  document.getElementById("area").innerHTML=`
+    <div class='box'>
+      ${pairs.map(p=>`<div class='item'>${p.en}</div>`).join('')}
+    </div>
+    <div class='box'>
+      ${pairs.sort(()=>Math.random()-0.5).map(p=>`<div class='item'>${p.ar}</div>`).join('')}
+    </div>
+  `;
+
+  setTimeout(()=>{
+    streak++;
+    document.getElementById("streak").innerText=streak;
+    playWinSound();
+    index++;
+    loadLesson();
+  },2000);
+}
+</script></body>
+</html>
